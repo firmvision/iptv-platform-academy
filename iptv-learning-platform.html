@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPTV Platform Academy</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --accent-warn: #f0883e;
+    --accent-red: #ff7b72;
+    --badge-biz: #1f3a5f;
+    --badge-biz-text: #58a6ff;
+    --badge-dev: #1a3a2a;
+    --badge-dev-text: #3fb950;
+    --code-bg: #0d1117;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── TOP NAV ── */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); text-decoration: none; }
+  .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, #58a6ff, #3fb950); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .track-tabs { display: flex; gap: 4px; }
+  .track-tab { padding: 6px 16px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+  .track-tab.active-biz { background: var(--badge-biz); color: var(--badge-biz-text); border-color: var(--accent); }
+  .track-tab.active-dev { background: var(--badge-dev); color: var(--badge-dev-text); border-color: var(--accent2); }
+  .track-tab:hover:not(.active-biz):not(.active-dev) { background: var(--surface2); color: var(--text); }
+  .progress-pill { font-size: 12px; color: var(--text-muted); background: var(--surface2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; flex: 1; }
+  aside { width: 260px; min-width: 260px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 16px 0; }
+  main { flex: 1; overflow-y: auto; padding: 32px; max-width: 860px; }
+
+  /* ── SIDEBAR ── */
+  .sidebar-section { margin-bottom: 4px; }
+  .sidebar-section-title { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); padding: 8px 16px 4px; }
+  .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; font-size: 13px; color: var(--text-muted); border-left: 2px solid transparent; transition: all .1s; }
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-item.active { color: var(--text); border-left-color: var(--accent); background: rgba(88,166,255,.06); }
+  .sidebar-item.active.dev { border-left-color: var(--accent2); background: rgba(63,185,80,.06); }
+  .sidebar-item .check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; }
+  .sidebar-item.done .check { background: var(--accent2); border-color: var(--accent2); color: #000; }
+  .sidebar-item.done.dev .check { background: var(--accent2); border-color: var(--accent2); }
+  .step-num { font-size: 11px; color: var(--text-muted); flex-shrink: 0; width: 16px; }
+
+  /* ── CONTENT ── */
+  .lesson { display: none; }
+  .lesson.visible { display: block; }
+  .lesson-header { margin-bottom: 28px; }
+  .track-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 10px; letter-spacing: .04em; }
+  .track-badge.biz { background: var(--badge-biz); color: var(--badge-biz-text); }
+  .track-badge.dev { background: var(--badge-dev); color: var(--badge-dev-text); }
+  h1.lesson-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+  .lesson-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 16px; }
+  .lesson-meta span { display: flex; align-items: center; gap: 4px; }
+
+  h2 { font-size: 18px; font-weight: 600; margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--accent); }
+  h3.green { color: var(--accent2); }
+  p { font-size: 14px; line-height: 1.7; color: #cdd9e5; margin-bottom: 12px; }
+
+  /* code blocks */
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; overflow-x: auto; margin: 12px 0 20px; position: relative; }
+  code { font-family: 'SF Mono', 'Consolas', monospace; font-size: 13px; line-height: 1.6; }
+  pre code { color: #e6edf3; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+  .copy-btn:hover { color: var(--text); }
+  .inline-code { font-family: 'SF Mono', 'Consolas', monospace; font-size: 12px; background: var(--surface2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--accent3); }
+
+  /* callouts */
+  .callout { border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; font-size: 13px; line-height: 1.6; border-left: 3px solid; }
+  .callout.info { background: rgba(88,166,255,.07); border-color: var(--accent); }
+  .callout.tip { background: rgba(63,185,80,.07); border-color: var(--accent2); }
+  .callout.warn { background: rgba(240,136,62,.07); border-color: var(--accent-warn); }
+  .callout-title { font-weight: 700; margin-bottom: 4px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .callout.info .callout-title { color: var(--accent); }
+  .callout.tip .callout-title { color: var(--accent2); }
+  .callout.warn .callout-title { color: var(--accent-warn); }
+
+  /* arch diagram */
+  .arch { display: grid; gap: 10px; margin: 20px 0; }
+  .arch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .arch-box { border-radius: var(--radius); padding: 10px 14px; font-size: 12px; font-weight: 600; border: 1px solid; flex: 1; min-width: 120px; text-align: center; }
+  .arch-box.infra { background: rgba(88,166,255,.08); border-color: rgba(88,166,255,.3); color: var(--accent); }
+  .arch-box.service { background: rgba(63,185,80,.08); border-color: rgba(63,185,80,.3); color: var(--accent2); }
+  .arch-box.proxy { background: rgba(210,168,255,.08); border-color: rgba(210,168,255,.3); color: var(--accent3); }
+  .arch-box.obs { background: rgba(240,136,62,.08); border-color: rgba(240,136,62,.3); color: var(--accent-warn); }
+  .arch-label { font-size: 11px; color: var(--text-muted); text-align: center; margin-bottom: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* quiz */
+  .quiz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 24px 0; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--accent3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .quiz-q { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option { padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 13px; background: var(--surface2); transition: all .15s; }
+  .quiz-option:hover { border-color: var(--accent); color: var(--text); }
+  .quiz-option.correct { border-color: var(--accent2); background: rgba(63,185,80,.1); color: var(--accent2); }
+  .quiz-option.wrong { border-color: var(--accent-red); background: rgba(255,123,114,.1); color: var(--accent-red); }
+  .quiz-feedback { margin-top: 12px; font-size: 13px; padding: 10px 14px; border-radius: 6px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(63,185,80,.1); color: var(--accent2); }
+  .quiz-feedback.wrong { background: rgba(255,123,114,.1); color: var(--accent-red); }
+
+  /* lab */
+  .lab { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 24px 0; }
+  .lab-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .lab-icon { font-size: 20px; }
+  .lab-title { font-size: 15px; font-weight: 700; }
+  .lab-subtitle { font-size: 12px; color: var(--text-muted); }
+  .lab-steps { counter-reset: lab-step; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .lab-steps li { counter-increment: lab-step; display: flex; gap: 12px; font-size: 13px; line-height: 1.6; }
+  .lab-steps li::before { content: counter(lab-step); min-width: 22px; height: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+  /* nav buttons */
+  .lesson-nav { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .nav-btn { padding: 9px 20px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; display: flex; align-items: center; gap: 6px; }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  .nav-btn.primary:hover { background: #79b8ff; border-color: #79b8ff; color: #000; }
+  .nav-btn.primary.dev { background: var(--accent2); border-color: var(--accent2); }
+  .nav-btn.primary.dev:hover { background: #56d364; }
+  .nav-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* home screen */
+  #home { max-width: 720px; }
+  .hero { text-align: center; padding: 48px 0 40px; }
+  .hero h1 { font-size: 36px; font-weight: 800; background: linear-gradient(135deg, #58a6ff, #3fb950); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 14px; }
+  .hero p { font-size: 16px; color: var(--text-muted); max-width: 500px; margin: 0 auto 32px; }
+  .track-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .track-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; cursor: pointer; transition: all .2s; text-align: left; }
+  .track-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .track-card.dev:hover { border-color: var(--accent2); }
+  .track-card-icon { font-size: 28px; margin-bottom: 12px; }
+  .track-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .track-card.biz h3 { color: var(--accent); }
+  .track-card.dev h3 { color: var(--accent2); }
+  .track-card p { font-size: 13px; color: var(--text-muted); margin: 0; }
+  .module-list { font-size: 12px; margin-top: 10px; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; }
+  .module-list span::before { content: "→ "; }
+  .stats-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--text-muted); }
+
+  /* service map */
+  .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
+  .svc-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .svc-name { font-size: 13px; font-weight: 600; color: var(--accent2); margin-bottom: 4px; }
+  .svc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+  .svc-tag { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 3px; margin-top: 6px; display: inline-block; }
+  .svc-tag.infra { background: rgba(88,166,255,.15); color: var(--accent); }
+  .svc-tag.api { background: rgba(63,185,80,.15); color: var(--accent2); }
+  .svc-tag.cron { background: rgba(240,136,62,.15); color: var(--accent-warn); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0 20px; }
+  th { background: var(--surface2); color: var(--text-muted); text-align: left; padding: 8px 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: #cdd9e5; }
+  tr:last-child td { border-bottom: none; }
+
+  .hidden { display: none !important; }
+  .tag-new { font-size: 10px; font-weight: 700; background: rgba(240,136,62,.2); color: var(--accent-warn); padding: 1px 5px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" onclick="showHome()">
+    <div class="logo-icon">📡</div>
+    IPTV Academy
+  </a>
+  <div class="track-tabs">
+    <button class="track-tab" id="tab-biz" onclick="switchTrack('biz')">📊 Business Track</button>
+    <button class="track-tab" id="tab-dev" onclick="switchTrack('dev')">⚙️ Developer Track</button>
+  </div>
+  <div class="progress-pill" id="progress-pill">0% complete</div>
+</header>
+
+<div class="app">
+  <aside id="sidebar"></aside>
+  <main id="main-content"></main>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════
+
+const curriculum = {
+  biz: [
+    {
+      id: 'biz-1',
+      title: 'What Is an IPTV Platform?',
+      duration: '8 min',
+      type: 'Concept',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">What Is an IPTV Platform?</h1>
+          <div class="lesson-meta"><span>⏱ 8 min read</span><span>📖 Concept</span></div>
+        </div>
+
+        <p>IPTV stands for <strong>Internet Protocol Television</strong> — delivering TV content over the internet instead of cable or satellite. An IPTV <em>platform</em> (or middleware) is the software layer that sits between the content (channels, movies) and the end user's device.</p>
+
+        <h2>What does middleware actually do?</h2>
+        <p>Think of middleware as the "brain" of an IPTV service. It handles:</p>
+        <div class="svc-grid">
+          <div class="svc-card"><div class="svc-name">User Auth</div><div class="svc-desc">Who is this user? Do they have a valid subscription?</div></div>
+          <div class="svc-card"><div class="svc-name">Channel Guide</div><div class="svc-desc">What's on TV right now and in the next 7 days? (EPG)</div></div>
+          <div class="svc-card"><div class="svc-name">Stream Delivery</div><div class="svc-desc">Fetching the correct stream URL and sending it to the user's app</div></div>
+          <div class="svc-card"><div class="svc-name">Billing</div><div class="svc-desc">Managing packages, payments, and access rights</div></div>
+          <div class="svc-card"><div class="svc-name">Analytics</div><div class="svc-desc">What are users watching? When do they drop off?</div></div>
+          <div class="svc-card"><div class="svc-name">Search & Recs</div><div class="svc-desc">Help users discover content they'll enjoy</div></div>
+        </div>
+
+        <h2>The customer model</h2>
+        <p>Telebreeze (and similar platforms like yours) operate as <strong>B2B middleware providers</strong>. Your customers are IPTV operators — companies that buy your platform to power their own TV services to end-users.</p>
+        <div class="arch">
+          <div class="arch-label">Your Business Model</div>
+          <div class="arch-row">
+            <div class="arch-box proxy">Your Platform (Middleware)</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-box service">Operator A (Customer)</div>
+            <div class="arch-box service">Operator B (Customer)</div>
+            <div class="arch-box service">Operator C (Customer)</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-box infra">End Users → Smart TVs, STBs, Mobile Apps</div>
+          </div>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">Key Insight</div>
+          Each operator customer gets their own isolated deployment of your platform — their own databases, their own branding, their own stream sources. You provide the software; they provide the content and end users.
+        </div>
+
+        <div class="quiz">
+          <div class="quiz-title">✦ Quick Check</div>
+          <div class="quiz-q">What is the primary role of IPTV middleware?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="answer(this, false)">Encode and compress video streams</div>
+            <div class="quiz-option" onclick="answer(this, true)">Sit between content sources and end users, managing auth, EPG, billing, and delivery</div>
+            <div class="quiz-option" onclick="answer(this, false)">Store all video files on disk</div>
+            <div class="quiz-option" onclick="answer(this, false)">Provide a CDN for global video distribution</div>
+          </div>
+          <div class="quiz-feedback" id="qfb"></div>
+        </div>
+      `
+    },
+    {
+      id: 'biz-2',
+      title: 'Platform Architecture Overview',
+      duration: '10 min',
+      type: 'Concept',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">Platform Architecture Overview</h1>
+          <div class="lesson-meta"><span>⏱ 10 min read</span><span>📖 Concept</span></div>
+        </div>
+
+        <p>Your platform is built from <strong>12 microservices</strong>, each responsible for one area of the business. They all run as Docker containers and talk to each other over a private network — no service is directly exposed to the internet.</p>
+
+        <h2>The Full Service Map</h2>
+        <div class="svc-grid">
+          <div class="svc-card"><div class="svc-name">Dashboard</div><div class="svc-desc">Central hub — all other services register with it. Config & settings API.</div><div class="svc-tag api">CORE</div></div>
+          <div class="svc-card"><div class="svc-name">Authorization</div><div class="svc-desc">Handles user login, JWT tokens, device authentication.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Commercial</div><div class="svc-desc">Subscriptions, packages, billing logic & access rights.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Console</div><div class="svc-desc">Admin backend — operators manage channels, users, content here.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">EPG</div><div class="svc-desc">Electronic Program Guide — TV schedule data served to apps.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">EPG Cron</div><div class="svc-desc">Scheduled job that fetches and refreshes EPG data automatically.</div><div class="svc-tag cron">CRON</div></div>
+          <div class="svc-card"><div class="svc-name">Player</div><div class="svc-desc">Validates subscription & returns the actual stream URL to the client app.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Search</div><div class="svc-desc">Full-text content search powered by OpenSearch.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Search Cron</div><div class="svc-desc">Re-indexes all content on a schedule.</div><div class="svc-tag cron">CRON</div></div>
+          <div class="svc-card"><div class="svc-name">Recommendations</div><div class="svc-desc">Suggests content per user using Redis-based scoring.</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Statistics</div><div class="svc-desc">Collects viewing events (play, pause, stop, duration).</div><div class="svc-tag api">API</div></div>
+          <div class="svc-card"><div class="svc-name">Messenger</div><div class="svc-desc">Internal event bus — services publish events to each other here.</div><div class="svc-tag infra">BUS</div></div>
+        </div>
+
+        <h2>How a user watching TV actually works</h2>
+        <p>Every time a subscriber presses "Play" on their TV app, this sequence happens in under a second:</p>
+        <ol style="margin-left:20px; font-size:14px; line-height:2; color:#cdd9e5;">
+          <li>App calls <strong>Authorization</strong> → confirms the user's session is valid</li>
+          <li>App calls <strong>Commercial</strong> → confirms this user's package includes this channel</li>
+          <li>App calls <strong>Player</strong> → gets the actual stream URL back</li>
+          <li>App opens the stream URL directly — video plays</li>
+          <li><strong>Statistics</strong> records the viewing event in the background</li>
+        </ol>
+
+        <div class="callout tip">
+          <div class="callout-title">Why Microservices?</div>
+          If one service has a bug (e.g. Search goes down), the rest of the platform keeps working. Users can still watch TV even if search is temporarily unavailable. This is the key business advantage of microservice architecture.
+        </div>
+      `
+    },
+    {
+      id: 'biz-3',
+      title: 'Managing Channels & EPG',
+      duration: '12 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">Managing Channels & EPG</h1>
+          <div class="lesson-meta"><span>⏱ 12 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <h2>What is EPG?</h2>
+        <p>EPG stands for <strong>Electronic Program Guide</strong> — the TV schedule. It's what shows a user "Breaking News at 9pm" or "Football Match at 8pm" in their TV app. Without EPG, users just see a list of channels with no schedule information.</p>
+
+        <h2>How EPG works in your platform</h2>
+        <p>Your platform has two EPG-related services:</p>
+        <table>
+          <tr><th>Service</th><th>Role</th><th>When it runs</th></tr>
+          <tr><td><span class="inline-code">epg</span></td><td>Serves EPG data to client apps on demand</td><td>Always running (API)</td></tr>
+          <tr><td><span class="inline-code">epg-cron</span></td><td>Fetches fresh EPG data from external XML/XMLTV sources</td><td>On a schedule (Cron)</td></tr>
+        </table>
+
+        <p>EPG data typically comes in <strong>XMLTV format</strong> — an XML file listing channels and their programmes. Your <span class="inline-code">epg-cron</span> service fetches this file on a schedule (e.g. every 6 hours) and stores it in the database, so the <span class="inline-code">epg</span> API always has fresh data to serve.</p>
+
+        <h2>Channel Configuration Key Points</h2>
+        <p>For each channel you add to the platform, you configure:</p>
+        <table>
+          <tr><th>Field</th><th>Description</th></tr>
+          <tr><td>Stream URL</td><td>The actual HLS/RTSP/UDP stream address (from your content provider)</td></tr>
+          <tr><td>EPG ID</td><td>Maps this channel to a programme guide in your XMLTV source</td></tr>
+          <tr><td>Category</td><td>News, Sports, Entertainment, etc. (used for search & recommendations)</td></tr>
+          <tr><td>Package</td><td>Which subscription tier includes this channel</td></tr>
+          <tr><td>Artwork</td><td>Channel logo stored in MinIO (your S3 storage)</td></tr>
+        </table>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Understanding EPG Data Flow</div><div class="lab-subtitle">Trace how schedule data gets to a user's TV app</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>Log into the <strong>Console</strong> admin panel and navigate to the EPG section. Note the "Last Updated" timestamp — this is when epg-cron last ran.</li>
+            <li>Find a channel and check its <strong>EPG ID</strong> field. This must exactly match an ID in your XMLTV source file.</li>
+            <li>Open your XMLTV source URL in a browser and search (Ctrl+F) for that EPG ID. You should see matching <span class="inline-code">&lt;programme&gt;</span> entries.</li>
+            <li>If a channel shows no schedule in the app, the most common cause is a mismatch between the channel's EPG ID and what's in the XMLTV file. Fix the ID and trigger a manual EPG refresh.</li>
+          </ul>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Common Operator Mistake</div>
+          Adding a channel but not mapping an EPG ID. The channel works, but shows no schedule. Always verify your EPG IDs match your XMLTV source before going live with a customer.
+        </div>
+      `
+    },
+    {
+      id: 'biz-4',
+      title: 'User & Subscription Management',
+      duration: '10 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">User & Subscription Management</h1>
+          <div class="lesson-meta"><span>⏱ 10 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <h2>The subscription model</h2>
+        <p>Your platform supports a <strong>package-based subscription model</strong>. Here's how the layers work:</p>
+        <div class="arch">
+          <div class="arch-row">
+            <div class="arch-box proxy">Packages (e.g. "Basic", "Premium", "Sports Add-on")</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-box service">Channels assigned to packages</div>
+            <div class="arch-box service">VOD assigned to packages</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-box infra">Users subscribed to one or more packages</div>
+          </div>
+        </div>
+
+        <h2>Device management</h2>
+        <p>Each user can authenticate multiple devices (smart TV, mobile, tablet). The <strong>Authorization</strong> service tracks which devices belong to which account. You can set <em>maximum concurrent streams</em> and <em>maximum registered devices</em> per subscription package.</p>
+
+        <table>
+          <tr><th>Concept</th><th>Where it lives</th><th>What to configure</th></tr>
+          <tr><td>User accounts</td><td>Authorization service</td><td>Username, password, device limit</td></tr>
+          <tr><td>Subscription packages</td><td>Commercial service</td><td>Name, price, expiry, channels included</td></tr>
+          <tr><td>Active subscription</td><td>Commercial service</td><td>Assign a package to a user with start/end date</td></tr>
+          <tr><td>Concurrent streams</td><td>Commercial + Player</td><td>Max simultaneous streams allowed per account</td></tr>
+        </table>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Onboard a New Subscriber</div><div class="lab-subtitle">Complete the full flow from account creation to first stream</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>In the Console, create a new <strong>user account</strong> with a username and password.</li>
+            <li>Create a <strong>package</strong> (e.g. "Basic - 30 days") and assign a selection of channels to it.</li>
+            <li>Assign the package to the user with today as the start date and 30 days from now as the expiry.</li>
+            <li>Log into the TV app with the new credentials. Confirm the user can see and play the channels in their package.</li>
+            <li>Try playing a channel <em>not</em> in the package — confirm it's blocked with an appropriate error message.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'biz-5',
+      title: 'Monitoring with Grafana',
+      duration: '8 min',
+      type: 'Concept',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">Monitoring with Grafana</h1>
+          <div class="lesson-meta"><span>⏱ 8 min</span><span>📖 Concept</span></div>
+        </div>
+
+        <h2>Your observability stack</h2>
+        <p>Your platform ships with a full log monitoring setup using three tools:</p>
+        <table>
+          <tr><th>Tool</th><th>Role</th><th>Default Port</th></tr>
+          <tr><td><strong>Promtail</strong></td><td>Reads nginx log files and ships them to Loki</td><td>Internal only</td></tr>
+          <tr><td><strong>Loki</strong></td><td>Log storage and query engine (like a database for logs)</td><td>3100</td></tr>
+          <tr><td><strong>Grafana</strong></td><td>Visualization dashboard — where you actually see the logs</td><td>3000</td></tr>
+        </table>
+
+        <h2>What to monitor as an operator</h2>
+        <p>Once you have Grafana open (at <span class="inline-code">http://your-server:3000</span>), the most important things to watch are:</p>
+        <div class="svc-grid">
+          <div class="svc-card"><div class="svc-name">Error Rate</div><div class="svc-desc">Any spike in HTTP 500 errors means a service is crashing. Investigate immediately.</div></div>
+          <div class="svc-card"><div class="svc-name">Stream Requests</div><div class="svc-desc">Volume of Player service requests tells you how many active viewers you have.</div></div>
+          <div class="svc-card"><div class="svc-name">Auth Failures</div><div class="svc-desc">High 401/403 rates may indicate expired subscriptions or a billing issue.</div></div>
+          <div class="svc-card"><div class="svc-name">Slow Responses</div><div class="svc-desc">High latency on EPG or Search usually means the database needs optimization.</div></div>
+        </div>
+
+        <div class="callout tip">
+          <div class="callout-title">First Time Setup</div>
+          Grafana ships with default credentials: <span class="inline-code">telebreeze / dracele1</span>. Change these immediately after first login — the credentials are visible in your docker-compose file.
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Security Note</div>
+          Port 3000 (Grafana) and 3100 (Loki) should not be exposed to the public internet. Use a firewall rule to only allow access from your office IP or VPN.
+        </div>
+      `
+    },
+    {
+      id: 'biz-6',
+      title: 'Deploying for a New Customer',
+      duration: '15 min',
+      type: 'Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge biz">BUSINESS TRACK</span>
+          <h1 class="lesson-title">Deploying for a New Customer</h1>
+          <div class="lesson-meta"><span>⏱ 15 min</span><span>🧪 Lab</span></div>
+        </div>
+
+        <p>Each customer gets their own isolated deployment. This means a separate server (or VM), separate databases, and separate domain names. Here's the full checklist.</p>
+
+        <h2>Pre-deployment checklist</h2>
+        <table>
+          <tr><th>#</th><th>Item</th><th>Details</th></tr>
+          <tr><td>1</td><td>Server provisioned</td><td>Ubuntu 22.04 LTS, min 4 CPU / 8GB RAM / 50GB SSD for starter</td></tr>
+          <tr><td>2</td><td>Domain names configured</td><td>admin.customer.com, player.customer.com, s3.customer.com → server IP</td></tr>
+          <tr><td>3</td><td>SSL certificates</td><td>Wildcard cert or individual certs for each subdomain</td></tr>
+          <tr><td>4</td><td>Docker installed</td><td><span class="inline-code">sudo apt install docker docker-compose</span></td></tr>
+          <tr><td>5</td><td>.env file prepared</td><td>All customer-specific values filled in (domain, passwords, keys)</td></tr>
+          <tr><td>6</td><td>Stream sources confirmed</td><td>Customer's IPTV stream URLs tested and working</td></tr>
+          <tr><td>7</td><td>EPG source URL confirmed</td><td>XMLTV URL provided by customer or content provider</td></tr>
+        </table>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🚀</div>
+            <div><div class="lab-title">Lab: Full Customer Deployment</div><div class="lab-subtitle">Deploy a complete platform instance from scratch</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>SSH into a fresh Ubuntu server. Run <span class="inline-code">sudo apt update && sudo apt install docker docker-compose -y</span></li>
+            <li>Clone your server repo: <span class="inline-code">git clone &lt;your-repo&gt; && cd server</span></li>
+            <li>Run <span class="inline-code">./run deploy</span> to create the <span class="inline-code">.env</span> file from the example template.</li>
+            <li>Edit <span class="inline-code">.env</span> with the customer's domain names, a strong <span class="inline-code">SECRETKEY</span>, and unique database passwords.</li>
+            <li>Set <span class="inline-code">NGINX_PROTO=https</span> and place SSL certs in <span class="inline-code">./nginx/ssl/</span>.</li>
+            <li>Run <span class="inline-code">./run start</span> and watch the build. It takes 5–10 min on first run.</li>
+            <li>Once running, open <span class="inline-code">https://admin.customer.com</span> — you should see the Console login page. Log in and add the customer's first channels and packages.</li>
+          </ul>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">Post-deployment</div>
+          After go-live, set up a monitoring alert in Grafana to notify you if any service goes down. This lets you fix issues before the customer notices.
+        </div>
+      `
+    }
+  ],
+  dev: [
+    {
+      id: 'dev-1',
+      title: 'Docker & Docker Compose Fundamentals',
+      duration: '15 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">Docker & Docker Compose Fundamentals</h1>
+          <div class="lesson-meta"><span>⏱ 15 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <p>Your entire IPTV platform runs in Docker containers. Before touching the platform code, you need a solid grip on three concepts: images, containers, and compose files.</p>
+
+        <h2>The mental model</h2>
+        <table>
+          <tr><th>Concept</th><th>Analogy</th><th>Reality</th></tr>
+          <tr><td><strong>Image</strong></td><td>A recipe / blueprint</td><td>A read-only snapshot of an app + its dependencies</td></tr>
+          <tr><td><strong>Container</strong></td><td>A running kitchen</td><td>A live, isolated process created from an image</td></tr>
+          <tr><td><strong>docker-compose.yml</strong></td><td>A restaurant menu + staffing plan</td><td>Declares all services, how they connect, and in what order</td></tr>
+          <tr><td><strong>Volume</strong></td><td>A shared fridge</td><td>Persistent storage that survives container restarts</td></tr>
+          <tr><td><strong>Network</strong></td><td>Walkie-talkies between staff</td><td>Private network allowing containers to talk to each other</td></tr>
+        </table>
+
+        <h2>Key commands you'll use every day</h2>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># Start all services (build images if needed)
+docker-compose -f docker-compose.prod.yml up -d --build
+
+# See all running containers
+docker ps
+
+# Tail logs from a specific service
+docker logs player --follow
+
+# Get a shell inside a running container
+docker exec -it postgres bash
+
+# Stop everything
+docker-compose down
+
+# Stop and delete all data volumes (CAREFUL — wipes databases)
+docker-compose down -v</code></pre>
+
+        <h2>How your platform's compose file is structured</h2>
+        <p>Every service in <span class="inline-code">docker-compose.prod.yml</span> follows this pattern:</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>player:
+  restart: always                          # Restart if container crashes
+  image: registry.telebreeze.com/mw/player:master-12.2  # Pull from private registry
+  environment:                             # Config injected as env vars
+    CONFIG.SERVER.PUBLIC.PORT: \${PLAYER_PUBLIC_PORT}
+    CONFIG.SECRETKEY: \${SECRETKEY}
+    # ... more config
+  depends_on:                              # Don't start until these are ready
+    - postgres
+    - dashboard</code></pre>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Explore Your Running Platform</div><div class="lab-subtitle">Navigate a live Docker environment</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>Run <span class="inline-code">docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}"</span> to see all running containers with their status and exposed ports.</li>
+            <li>Pick the <span class="inline-code">player</span> container and run <span class="inline-code">docker logs player --tail 50</span>. Identify startup messages and any errors.</li>
+            <li>Run <span class="inline-code">docker exec -it postgres psql -U postgres</span> to connect to the database. Type <span class="inline-code">\\l</span> to list all databases — you should see one per microservice.</li>
+            <li>Run <span class="inline-code">docker stats --no-stream</span> to see CPU and memory usage per container. Identify which services use the most resources.</li>
+          </ul>
+        </div>
+
+        <div class="quiz">
+          <div class="quiz-title">✦ Quick Check</div>
+          <div class="quiz-q">What does <code>docker-compose down -v</code> do differently from <code>docker-compose down</code>?</div>
+          <div class="quiz-options">
+            <div class="quiz-option" onclick="answer(this, false)">It's faster because it skips cleanup</div>
+            <div class="quiz-option" onclick="answer(this, true)">It also deletes all named volumes — including your database data</div>
+            <div class="quiz-option" onclick="answer(this, false)">It only removes containers, not images</div>
+          </div>
+          <div class="quiz-feedback" id="qfb"></div>
+        </div>
+      `
+    },
+    {
+      id: 'dev-2',
+      title: 'Infrastructure Layer: Postgres, Redis, MinIO, OpenSearch',
+      duration: '20 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">Infrastructure Layer</h1>
+          <div class="lesson-meta"><span>⏱ 20 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <p>Before any IPTV logic runs, four infrastructure services must be up. These are the foundation everything else depends on.</p>
+
+        <h3 class="green">1. PostgreSQL — the main database</h3>
+        <p>Your platform uses <strong>one Postgres instance but many databases</strong> — one per microservice. This is enforced in the Dockerfile's <span class="inline-code">docker-entrypoint-initdb.d</span> scripts which run on first boot to create all databases and users.</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># How Postgres is configured in docker-compose.prod.yml
+postgres:
+  build:
+    context: ./postgres          # Custom Dockerfile that runs init scripts
+    args:
+      - POSTGRES_VERSION=\${POSTGRES_VERSION}
+  environment:
+    POSTGRES_DB: \${DB_NAME}
+    POSTGRES_USER: \${DB_USERNAME}
+    POSTGRES_PASSWORD: \${DB_PASSWORD}
+    # One set per microservice:
+    POSTGRES_PLAYER_USERNAME: \${DB_PLAYER_USERNAME}
+    POSTGRES_PLAYER_PASSWORD: \${DB_PLAYER_PASSWORD}
+    POSTGRES_PLAYER_DATABASE: \${DB_PLAYER_DATABASE}
+    # ... repeated for all 10 services
+  volumes:
+    - \${DATA_PATH_HOST}/postgres:/var/lib/postgresql/data  # Persistent data
+    - \${POSTGRES_ENTRYPOINT_INITDB}:/docker-entrypoint-initdb.d  # Init scripts</code></pre>
+
+        <h3 class="green">2. Redis — fast in-memory cache</h3>
+        <p>Used by the Recommendations service for real-time scoring. Also available for session caching. Configured with a password via <span class="inline-code">--requirepass</span>.</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>redis:
+  image: redis:6.2-alpine
+  command: redis-server --save 20 1 --loglevel \${REDIS_LOG_LEVEL} --requirepass \${REDIS_AUTH_CODE}
+  volumes:
+    - redis-data:/data   # Persists data across restarts</code></pre>
+
+        <h3 class="green">3. MinIO — object storage (S3-compatible)</h3>
+        <p>Stores all binary files: channel logos, VOD thumbnails, and any user-uploaded assets. Services reference it via <span class="inline-code">CONFIG.STORAGE.ENDPOINT</span>. The external domain (<span class="inline-code">S3_HOST_EXTERNAL</span>) is proxied through Nginx so clients can access assets via a clean URL.</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>minio:
+  image: minio/minio:RELEASE.2022-06-30T20-58-09Z
+  command: server --console-address ":9001" /minio/data
+  environment:
+    MINIO_ROOT_USER: \${S3_USER}
+    MINIO_ROOT_PASSWORD: \${S3_PASSWORD}
+  ports:
+    - "\${MINIO_PORT_API}:9000"      # S3 API
+    - "\${MINIO_PORT_DASHBOARD}:9001" # Web UI</code></pre>
+
+        <h3 class="green">4. OpenSearch — search engine</h3>
+        <p>Powers the Search microservice. Content (channels, VOD titles, descriptions) is indexed here by the <span class="inline-code">search-cron</span> service. Not exposed externally — only <span class="inline-code">search</span> and <span class="inline-code">search-cron</span> talk to it.</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>opensearch:
+  image: opensearchproject/opensearch:2.0.1
+  environment:
+    discovery.type: single-node     # Single node — no cluster needed
+    DISABLE_SECURITY_PLUGIN: "true" # Safe for internal-only use
+    OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m  # Limit RAM usage
+  expose:
+    - 9200   # Only accessible inside Docker network</code></pre>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Verify the Infrastructure Layer</div><div class="lab-subtitle">Confirm all four foundation services are healthy</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>Check Postgres: <span class="inline-code">docker exec -it postgres psql -U postgres -c "\\l"</span> — verify you see 10+ databases.</li>
+            <li>Check Redis: <span class="inline-code">docker exec -it redis redis-cli -a $REDIS_AUTH_CODE ping</span> — should return <span class="inline-code">PONG</span>.</li>
+            <li>Check MinIO: open <span class="inline-code">http://your-server:9001</span> in a browser, log in, and confirm the media bucket exists.</li>
+            <li>Check OpenSearch: <span class="inline-code">docker exec -it opensearch curl -s http://localhost:9200/_cluster/health | python3 -m json.tool</span> — look for <span class="inline-code">"status": "green"</span>.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'dev-3',
+      title: 'Microservice Pattern & Environment Config',
+      duration: '18 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">Microservice Pattern & Environment Config</h1>
+          <div class="lesson-meta"><span>⏱ 18 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <p>Every microservice in this platform follows the exact same config pattern. Master this once and you understand all 12 services.</p>
+
+        <h2>The pattern: everything comes from env vars</h2>
+        <p>No service has hardcoded config. All settings — ports, database credentials, S3 buckets, other service addresses — come from environment variables injected by Docker Compose from your <span class="inline-code">.env</span> file.</p>
+
+        <h2>The .env file is the single source of truth</h2>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># .env structure (excerpt)
+
+# ── Server ──────────────────────────────────────
+ENVIRONMENT=production
+SECRETKEY=your-very-long-random-secret-key-here
+MAX_THREADS=4
+
+# ── Domains ─────────────────────────────────────
+MW_SERVER_NAMES=admin.youriptv.com
+WEB_PLAYER_DOMAIN_NAME=player.youriptv.com
+S3_HOST_EXTERNAL=s3.youriptv.com
+NGINX_PROTO=https
+
+# ── Postgres ─────────────────────────────────────
+POSTGRES_VERSION=14
+DB_NAME=main
+DB_USERNAME=postgres
+DB_PASSWORD=strong-password-here
+
+DB_PLAYER_USERNAME=player_user
+DB_PLAYER_PASSWORD=player-db-password
+DB_PLAYER_DATABASE=player_db
+DB_PLAYER_HOST=postgres
+
+# ── Storage (MinIO) ──────────────────────────────
+S3_HOST=minio
+S3_USER=minio-admin
+S3_PASSWORD=minio-password
+S3_BUCKET_NAME=media
+S3_BUCKET_LINK=https://s3.youriptv.com/media</code></pre>
+
+        <h2>Public vs Private ports — a critical concept</h2>
+        <p>Every service has two network interfaces:</p>
+        <table>
+          <tr><th>Interface</th><th>Who can reach it</th><th>Purpose</th></tr>
+          <tr><td><strong>Public</strong></td><td>Nginx reverse proxy only</td><td>Serves external API requests from apps/browsers</td></tr>
+          <tr><td><strong>Private</strong></td><td>Other microservices only</td><td>Internal service-to-service communication</td></tr>
+        </table>
+        <p>This is why ports are commented out in the compose file (<span class="inline-code">#ports:</span>) — services don't expose ports to the host OS. They communicate only through Docker's internal network. Only Nginx has real port mappings (80, 443, 4567).</p>
+
+        <h2>Adding a new microservice — the checklist</h2>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># 1. Add to docker-compose.prod.yml
+my-new-service:
+  restart: always
+  image: registry.yourdomain.com/my-service:v1.0
+  environment:
+    CONFIG.SERVER.PUBLIC.PORT: \${MY_SERVICE_PUBLIC_PORT}
+    CONFIG.SERVER.PUBLIC.HOST: \${MY_SERVICE_PUBLIC_HOST}
+    CONFIG.SERVER.PRIVATE.PORT: \${MY_SERVICE_PRIVATE_PORT}
+    CONFIG.SERVER.PRIVATE.HOST: \${MY_SERVICE_PRIVATE_HOST}
+    CONFIG.SECRETKEY: \${SECRETKEY}
+    CONFIG.DB.MY_SERVICE.CONNECTION.HOST: \${DB_MY_SERVICE_HOST}
+    CONFIG.DB.MY_SERVICE.CONNECTION.USERNAME: \${DB_MY_SERVICE_USERNAME}
+    CONFIG.DB.MY_SERVICE.CONNECTION.PASSWORD: \${DB_MY_SERVICE_PASSWORD}
+    CONFIG.DB.MY_SERVICE.CONNECTION.DATABASE: \${DB_MY_SERVICE_DATABASE}
+  depends_on:
+    - postgres
+    - dashboard
+
+# 2. Add to .env
+MY_SERVICE_PUBLIC_PORT=3020
+MY_SERVICE_PUBLIC_HOST=my-new-service
+MY_SERVICE_PRIVATE_PORT=3021
+MY_SERVICE_PRIVATE_HOST=my-new-service
+DB_MY_SERVICE_HOST=postgres
+DB_MY_SERVICE_USERNAME=my_service_user
+DB_MY_SERVICE_PASSWORD=secure-password
+DB_MY_SERVICE_DATABASE=my_service_db
+
+# 3. Add Nginx route (in nginx/templates-https/default.conf.template)
+location /my-service/ {
+    proxy_pass http://my-new-service:\${MY_SERVICE_PUBLIC_PORT}/;
+}</code></pre>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Trace a Service's Config</div><div class="lab-subtitle">Follow one env variable from .env to a running container</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>Open <span class="inline-code">.env</span> and find <span class="inline-code">PLAYER_PUBLIC_PORT</span>. Note its value.</li>
+            <li>In <span class="inline-code">docker-compose.prod.yml</span>, find the <span class="inline-code">player</span> service. See how <span class="inline-code">\${PLAYER_PUBLIC_PORT}</span> is injected as <span class="inline-code">CONFIG.SERVER.PUBLIC.PORT</span>.</li>
+            <li>Run <span class="inline-code">docker exec -it player env | grep PORT</span> — confirm the environment variable is present inside the running container with the expected value.</li>
+            <li>Now change the value in <span class="inline-code">.env</span>, run <span class="inline-code">docker-compose up -d player</span>, and verify the new value appears inside the container.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'dev-4',
+      title: 'Nginx Reverse Proxy Routing',
+      duration: '16 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">Nginx Reverse Proxy Routing</h1>
+          <div class="lesson-meta"><span>⏱ 16 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <p>Nginx is the only container that faces the internet. Every HTTP/HTTPS request hits Nginx first, which then routes it to the correct microservice based on the <strong>hostname</strong> of the request.</p>
+
+        <h2>Domain-based routing (not path-based)</h2>
+        <p>Your platform routes by domain, not URL path. This keeps things clean:</p>
+        <table>
+          <tr><th>Incoming Request Domain</th><th>Routed To</th></tr>
+          <tr><td><span class="inline-code">admin.youriptv.com</span></td><td>dashboard service (admin panel)</td></tr>
+          <tr><td><span class="inline-code">player.youriptv.com</span></td><td>player service + player-static (web player)</td></tr>
+          <tr><td><span class="inline-code">s3.youriptv.com</span></td><td>MinIO (file access)</td></tr>
+        </table>
+
+        <h2>How the Nginx config works</h2>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># nginx/templates-https/default.conf.template (simplified)
+
+# Admin panel — routes to dashboard service
+server {
+    listen 443 ssl;
+    server_name \${MW_DOMAIN_NAME};
+
+    ssl_certificate /etc/nginx/ssl/cert.pem;
+    ssl_certificate_key /etc/nginx/ssl/key.pem;
+
+    location / {
+        proxy_pass http://dashboard:\${DASHBOARD_PUBLIC_PORT}/;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+    }
+
+    # WebSocket support for real-time features
+    location /socket/ {
+        proxy_pass http://dashboard:\${DASHBOARD_SOCKET_PORT}/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+
+# Web player — routes to player service and static files
+server {
+    listen 443 ssl;
+    server_name \${WEB_PLAYER_DOMAIN_NAME};
+
+    location /api/ {
+        proxy_pass http://player:\${PLAYER_PUBLIC_PORT}/;
+    }
+
+    location / {
+        proxy_pass http://player-static/;   # Serves the frontend SPA
+    }
+}</code></pre>
+
+        <h2>The Dockerfile trick — envsubst</h2>
+        <p>Nginx can't read <span class="inline-code">.env</span> files natively. Your platform uses a trick: the nginx Dockerfile runs <span class="inline-code">envsubst</span> at startup, which replaces all <span class="inline-code">\${VARIABLE}</span> placeholders in the template with real values from the environment.</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># nginx/Dockerfile (key part)
+CMD ["/bin/sh", "-c",
+  "envsubst '\${MW_DOMAIN_NAME} \${PLAYER_PUBLIC_PORT} ...' \
+   < /etc/nginx/templates/default.conf.template \
+   > /etc/nginx/conf.d/default.conf \
+   && nginx -g 'daemon off;'"
+]</code></pre>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Debug a Routing Problem</div><div class="lab-subtitle">Diagnose why a domain isn't routing correctly</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>Run <span class="inline-code">docker exec -it nginx cat /etc/nginx/conf.d/default.conf</span> — view the <em>rendered</em> config (with real values substituted in). This is what nginx is actually using.</li>
+            <li>Verify all your domain names appear correctly. If you see a literal <span class="inline-code">\${VARIABLE}</span> instead of a real value, that env var wasn't set when the container started.</li>
+            <li>Run <span class="inline-code">docker exec -it nginx nginx -t</span> to test the nginx config syntax. Fix any errors shown.</li>
+            <li>Run <span class="inline-code">docker logs nginx --tail 100 | grep error</span> to find any routing errors for recent requests.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'dev-5',
+      title: 'CI/CD with GitLab Pipelines',
+      duration: '20 min',
+      type: 'Concept + Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">CI/CD with GitLab Pipelines</h1>
+          <div class="lesson-meta"><span>⏱ 20 min</span><span>🧪 Concept + Lab</span></div>
+        </div>
+
+        <p>Your platform uses GitLab CI to automatically build Docker images whenever code is committed. This means developers never manually build or push images — the pipeline does it.</p>
+
+        <h2>The build order matters</h2>
+        <p>Services depend on shared libraries, so they must build in order:</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>framework        ← shared utilities / base framework
+  └── sdk        ← shared SDK used by all microservices
+        ├── authorization
+        ├── commercial
+        ├── epg
+        ├── player
+        ├── statistics
+        └── front (frontend UI)
+              └── dashboard  ← depends on front being built first</code></pre>
+
+        <h2>How a pipeline trigger works</h2>
+        <p>When you commit to a branch (e.g. <span class="inline-code">dev</span>) in <span class="inline-code">framework</span>, GitLab automatically triggers builds in all downstream repos on the same branch. The image tag includes both the branch and version:</p>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># Image tagging convention
+registry.telebreeze.com/mw/player:master-12.2
+#                                  ^^^^^^ ^^^^
+#                                  branch version (V4_MAJOR.V4_MINOR)
+
+# Before releasing a new version, update group variables:
+V4_MAJOR_VERSION=12
+V4_MINOR_VERSION=3   # ← bump this for a new release</code></pre>
+
+        <h2>The .gitlab-ci.yml structure</h2>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code># .gitlab-ci.yml (simplified pattern used by each microservice)
+stages:
+  - install      # npm install, download framework/sdk artifacts
+  - build        # npm run build → produces /dist artifacts
+  - docker       # docker build + push to registry
+
+build:
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+docker:
+  stage: docker
+  script:
+    - docker login -u \$CI_REGISTRY_USER -p \$CI_REGISTRY_PASSWORD \$CI_REGISTRY
+    - docker build -t \$CI_REGISTRY_IMAGE:\$CI_COMMIT_BRANCH-\$V4_MAJOR_VERSION.\$V4_MINOR_VERSION .
+    - docker push \$CI_REGISTRY_IMAGE:\$CI_COMMIT_BRANCH-\$V4_MAJOR_VERSION.\$V4_MINOR_VERSION
+  trigger:         # Trigger downstream repos
+    project: mw/next-service
+    branch: \$CI_COMMIT_BRANCH</code></pre>
+
+        <div class="callout tip">
+          <div class="callout-title">Manual Pipeline Run</div>
+          In GitLab, you can trigger a pipeline manually without a commit: Build → Pipelines → Run Pipeline. Useful when you need to rebuild from a specific branch without code changes.
+        </div>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🧪</div>
+            <div><div class="lab-title">Lab: Update a Service Version</div><div class="lab-subtitle">Practice updating which image version a customer runs</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li>In <span class="inline-code">docker-compose.prod.yml</span>, find all lines with <span class="inline-code">:master-12.2</span>. These are the current image tags.</li>
+            <li>To update the EPG service to version 12.3, change <span class="inline-code">registry.telebreeze.com/mw/epg:master-12.2</span> to <span class="inline-code">:master-12.3</span>.</li>
+            <li>Pull the new image: <span class="inline-code">docker-compose pull epg</span></li>
+            <li>Restart just that service: <span class="inline-code">docker-compose up -d epg epg-cron</span></li>
+            <li>Verify the new version is running: <span class="inline-code">docker logs epg --tail 20</span> — look for the version number in startup logs.</li>
+          </ul>
+        </div>
+      `
+    },
+    {
+      id: 'dev-6',
+      title: 'Full Stack Deployment Lab',
+      duration: '30 min',
+      type: 'Lab',
+      content: `
+        <div class="lesson-header">
+          <span class="track-badge dev">DEVELOPER TRACK</span>
+          <h1 class="lesson-title">Full Stack Deployment Lab</h1>
+          <div class="lesson-meta"><span>⏱ 30 min</span><span>🚀 Capstone Lab</span></div>
+        </div>
+
+        <p>This is the capstone lab. You'll deploy a complete IPTV platform instance from scratch on a fresh server, going from zero to a working system.</p>
+
+        <div class="callout warn">
+          <div class="callout-title">Prerequisites</div>
+          You need a Ubuntu 22.04 server with a public IP, and DNS records pointing your three subdomains to it before starting.
+        </div>
+
+        <div class="lab">
+          <div class="lab-header">
+            <div class="lab-icon">🚀</div>
+            <div><div class="lab-title">Capstone: Zero to Live IPTV Platform</div><div class="lab-subtitle">Complete deployment from bare server to working system</div></div>
+          </div>
+          <ul class="lab-steps">
+            <li><strong>Server prep:</strong> <span class="inline-code">sudo apt update && sudo apt upgrade -y && sudo apt install docker.io docker-compose git -y && sudo usermod -aG docker $USER</span> — log out and back in after.</li>
+            <li><strong>Get the code:</strong> <span class="inline-code">git clone &lt;your-server-repo&gt; iptv-server && cd iptv-server && git submodule update --init --recursive</span></li>
+            <li><strong>Configure:</strong> <span class="inline-code">./run deploy</span> then edit <span class="inline-code">.env</span>: set your domain names, a strong SECRETKEY (use <span class="inline-code">openssl rand -hex 32</span>), and unique passwords for every database.</li>
+            <li><strong>SSL:</strong> Place your SSL certificate as <span class="inline-code">./nginx/ssl/cert.pem</span> and key as <span class="inline-code">./nginx/ssl/key.pem</span>. Set <span class="inline-code">NGINX_PROTO=https</span> in <span class="inline-code">.env</span>.</li>
+            <li><strong>Docker registry login:</strong> <span class="inline-code">docker login registry.telebreeze.com</span> with your credentials, then <span class="inline-code">docker-compose -f docker-compose.prod.yml pull</span> to download all images.</li>
+            <li><strong>Launch:</strong> <span class="inline-code">./run start</span> — watch for errors. All 16 containers should reach "Up" status within 2 minutes.</li>
+            <li><strong>Health check:</strong> <span class="inline-code">docker ps | grep -v Up</span> — if this returns any results, a container isn't healthy. Check its logs: <span class="inline-code">docker logs &lt;container-name&gt;</span>.</li>
+            <li><strong>Verify infra:</strong> Run through the infrastructure lab checks — Postgres, Redis, MinIO, OpenSearch all responding correctly.</li>
+            <li><strong>First login:</strong> Navigate to <span class="inline-code">https://admin.yourdomain.com</span> — the Console login page should load over HTTPS with a valid cert.</li>
+            <li><strong>Add a channel:</strong> Log into Console, add one channel with a working stream URL and valid EPG ID. Log into the web player and confirm you can play it.</li>
+          </ul>
+        </div>
+
+        <h2>Troubleshooting cheat sheet</h2>
+        <table>
+          <tr><th>Symptom</th><th>First thing to check</th></tr>
+          <tr><td>Container won't start</td><td><span class="inline-code">docker logs &lt;name&gt;</span> — look for "Error" in the first 20 lines</td></tr>
+          <tr><td>502 Bad Gateway from Nginx</td><td>The upstream service is down — check if that service's container is running</td></tr>
+          <tr><td>Database connection error</td><td>Check <span class="inline-code">DB_X_HOST</span> in <span class="inline-code">.env</span> — must match the Postgres service name (<span class="inline-code">postgres</span>)</td></tr>
+          <tr><td>SSL cert error in browser</td><td>Verify cert/key files are in <span class="inline-code">./nginx/ssl/</span> and the cert matches your domain</td></tr>
+          <tr><td>Login works but channels blank</td><td>Check MinIO bucket exists and S3 env vars are set correctly</td></tr>
+          <tr><td>EPG not showing</td><td>Trigger manual EPG refresh in Console; check EPG IDs match your XMLTV source</td></tr>
+        </table>
+
+        <div class="callout tip">
+          <div class="callout-title">You Did It</div>
+          If you completed this lab, you now know how to deploy a production-grade IPTV platform for any customer. Every subsequent deployment follows the same checklist — the only differences are the domain names and passwords in the <span class="inline-code">.env</span> file.
+        </div>
+      `
+    }
+  ]
+};
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let currentTrack = 'biz';
+let currentLessonIndex = 0;
+let completed = { biz: new Set(), dev: new Set() };
+
+// ════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════
+function showHome() {
+  currentTrack = null;
+  document.getElementById('tab-biz').className = 'track-tab';
+  document.getElementById('tab-dev').className = 'track-tab';
+  document.getElementById('sidebar').innerHTML = '';
+  document.getElementById('main-content').innerHTML = `
+    <div id="home">
+      <div class="hero">
+        <h1>IPTV Platform Academy</h1>
+        <p>Learn everything needed to build, deploy, and manage a production IPTV platform for your customers — just like Telebreeze.</p>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-num">12</div><div class="stat-label">Microservices covered</div></div>
+          <div class="stat"><div class="stat-num">12</div><div class="stat-label">Guided lessons</div></div>
+          <div class="stat"><div class="stat-num">2</div><div class="stat-label">Learning tracks</div></div>
+          <div class="stat"><div class="stat-num">8+</div><div class="stat-label">Hands-on labs</div></div>
+        </div>
+      </div>
+      <div class="track-cards">
+        <div class="track-card biz" onclick="switchTrack('biz')">
+          <div class="track-card-icon">📊</div>
+          <h3>Business Track</h3>
+          <p>For operators and managers who need to understand the platform, manage customers, and oversee deployments — no coding required.</p>
+          <div class="module-list">
+            <span>What is IPTV middleware</span>
+            <span>Platform architecture overview</span>
+            <span>Channels & EPG management</span>
+            <span>User & subscription setup</span>
+            <span>Monitoring with Grafana</span>
+            <span>Deploying for a new customer</span>
+          </div>
+        </div>
+        <div class="track-card dev" onclick="switchTrack('dev')">
+          <div class="track-card-icon">⚙️</div>
+          <h3>Developer Track</h3>
+          <p>For engineers who will build, configure, extend, and maintain the platform with hands-on labs using your actual project files.</p>
+          <div class="module-list">
+            <span>Docker & Docker Compose</span>
+            <span>Infrastructure layer setup</span>
+            <span>Microservice pattern & config</span>
+            <span>Nginx reverse proxy routing</span>
+            <span>CI/CD with GitLab pipelines</span>
+            <span>Full stack deployment lab</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function switchTrack(track) {
+  currentTrack = track;
+  currentLessonIndex = 0;
+  document.getElementById('tab-biz').className = 'track-tab' + (track === 'biz' ? ' active-biz' : '');
+  document.getElementById('tab-dev').className = 'track-tab' + (track === 'dev' ? ' active-dev' : '');
+  renderSidebar();
+  showLesson(0);
+  updateProgress();
+}
+
+function renderSidebar() {
+  const lessons = curriculum[currentTrack];
+  let html = `<div class="sidebar-section"><div class="sidebar-section-title">${currentTrack === 'biz' ? '📊 Business Track' : '⚙️ Developer Track'}</div>`;
+  lessons.forEach((l, i) => {
+    const done = completed[currentTrack].has(l.id);
+    const active = i === currentLessonIndex;
+    html += `<div class="sidebar-item ${active ? 'active' : ''} ${active && currentTrack === 'dev' ? 'dev' : ''} ${done ? 'done' : ''} ${done && currentTrack === 'dev' ? 'dev' : ''}" onclick="showLesson(${i})">
+      <div class="check">${done ? '✓' : ''}</div>
+      <span style="flex:1; line-height:1.4">${l.title}</span>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function showLesson(index) {
+  currentLessonIndex = index;
+  const lessons = curriculum[currentTrack];
+  const lesson = lessons[index];
+  const isFirst = index === 0;
+  const isLast = index === lessons.length - 1;
+  const btnClass = currentTrack === 'dev' ? 'primary dev' : 'primary';
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="lesson visible">
+      ${lesson.content}
+      <div class="lesson-nav">
+        <button class="nav-btn" onclick="showLesson(${index - 1})" ${isFirst ? 'disabled' : ''}>← Previous</button>
+        <button class="nav-btn ${btnClass}" onclick="markDoneAndNext(${index})">
+          ${isLast ? '🎉 Complete Track' : 'Mark Done & Continue →'}
+        </button>
+      </div>
+    </div>
+  `;
+  renderSidebar();
+}
+
+function markDoneAndNext(index) {
+  const lessons = curriculum[currentTrack];
+  completed[currentTrack].add(lessons[index].id);
+  updateProgress();
+  if (index < lessons.length - 1) {
+    showLesson(index + 1);
+  } else {
+    showCompletion();
+  }
+}
+
+function showCompletion() {
+  const trackName = currentTrack === 'biz' ? 'Business' : 'Developer';
+  const otherTrack = currentTrack === 'biz' ? 'dev' : 'biz';
+  const otherName = currentTrack === 'biz' ? 'Developer' : 'Business';
+  document.getElementById('main-content').innerHTML = `
+    <div style="text-align:center; padding: 60px 20px;">
+      <div style="font-size:64px; margin-bottom:16px;">🎉</div>
+      <h1 style="font-size:28px; font-weight:800; color:var(--accent2); margin-bottom:12px;">${trackName} Track Complete!</h1>
+      <p style="color:var(--text-muted); max-width:440px; margin:0 auto 32px;">You've completed all lessons and labs in the ${trackName} track. You now have the knowledge to ${currentTrack === 'biz' ? 'manage and deploy the platform for your customers' : 'build, configure, and extend the platform'}.</p>
+      <button class="nav-btn primary" style="margin:0 auto" onclick="switchTrack('${otherTrack}')">Start ${otherName} Track →</button>
+    </div>
+  `;
+}
+
+function updateProgress() {
+  const total = curriculum.biz.length + curriculum.dev.length;
+  const done = completed.biz.size + completed.dev.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-pill').textContent = `${pct}% complete`;
+}
+
+function answer(el, correct) {
+  const container = el.closest('.quiz');
+  const options = container.querySelectorAll('.quiz-option');
+  const feedback = container.querySelector('.quiz-feedback');
+  options.forEach(o => o.style.pointerEvents = 'none');
+  el.classList.add(correct ? 'correct' : 'wrong');
+  feedback.className = 'quiz-feedback show ' + (correct ? 'correct' : 'wrong');
+  feedback.textContent = correct ? '✓ Correct! Great understanding.' : '✗ Not quite — review the section above and try again.';
+  if (!correct) {
+    options.forEach(o => {
+      o.style.pointerEvents = '';
+      o.classList.remove('wrong');
+    });
+    setTimeout(() => {
+      el.classList.remove('wrong');
+      feedback.className = 'quiz-feedback';
+      options.forEach(o => o.style.pointerEvents = '');
+    }, 1800);
+  }
+}
+
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+// ── INIT ──
+showHome();
+</script>
+</body>
+</html>
